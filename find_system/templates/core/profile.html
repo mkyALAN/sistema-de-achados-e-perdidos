@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Meu Perfil - FIND{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-4">
+            <!-- Profile Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-5x text-primary"></i>
+                    </div>
+                    <h4>{{ user.first_name }} {{ user.last_name }}</h4>
+                    <p class="text-muted">@{{ user.username }}</p>
+                    <p class="text-muted">{{ user.email }}</p>
+                    {% if profile.phone %}
+                        <p class="text-muted">
+                            <i class="fas fa-phone me-1"></i>{{ profile.phone }}
+                        </p>
+                    {% endif %}
+                    <p class="text-muted small">
+                        Membro desde {{ user.date_joined|date:"d/m/Y" }}
+                    </p>
+                    <a href="{% url 'profile_edit' %}" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i>Editar Perfil
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-chart-bar me-2"></i>Estatísticas</h5>
+                    <div class="row g-3">
+                        <div class="col-6 text-center">
+                            <div class="border rounded p-2">
+                                <h4 class="text-primary">{{ user_items.count }}</h4>
+                                <small class="text-muted">Total de Itens</small>
+                            </div>
+                        </div>
+                        <div class="col-6 text-center">
+                            <div class="border rounded p-2">
+                                <h4 class="text-danger">{{ user_items|length }}</h4>
+                                <small class="text-muted">Perdidos</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <!-- My Items -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-box me-2"></i>Meus Itens</h5>
+                    <a href="{% url 'item_create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>Novo Item
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if user_items %}
+                        <div class="row g-3">
+                            {% for item in user_items %}
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-start">
+                                                {% if item.image %}
+                                                    <img src="{{ item.image.url }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ item.title }}">
+                                                {% else %}
+                                                    <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                        <i class="fas fa-image text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                                        <h6 class="mb-0">{{ item.title|truncatewords:3 }}</h6>
+                                                        <span class="badge {% if item.status == 'LOST' %}bg-danger{% else %}bg-success{% endif %}">
+                                                            {{ item.get_status_display }}
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-muted small mb-2">{{ item.description|truncatewords:8 }}</p>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <small class="text-muted">{{ item.date_lost_found }}</small>
+                                                        <div>
+                                                            <a href="{% url 'item_detail' item.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                                                <i class="fas fa-eye"></i>
+                                                            </a>
+                                                            <a href="{% url 'item_edit' item.pk %}" class="btn btn-sm btn-outline-secondary">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <h5>Você ainda não cadastrou nenhum item</h5>
+                            <p class="text-muted">Comece cadastrando seu primeiro item perdido ou encontrado.</p>
+                            <a href="{% url 'item_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Cadastrar Item
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

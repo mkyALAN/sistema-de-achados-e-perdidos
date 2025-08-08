@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}FIND - Sistema de Achados e Perdidos{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-search me-3"></i>FIND
+                </h1>
+                <p class="lead mb-4">
+                    Perdeu algo importante? Encontrou um objeto? 
+                    O FIND conecta pessoas que perderam itens com aquelas que os encontraram.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'item_create' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>Cadastrar Item
+                    </a>
+                    <a href="{% url 'items_list' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-search me-2"></i>Buscar Itens
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-handshake" style="font-size: 10rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card stats-card text-center p-4">
+                    <i class="fas fa-box fa-3x mb-3"></i>
+                    <h3>{{ total_items }}</h3>
+                    <p class="mb-0">Total de Itens</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center p-4" style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white;">
+                    <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                    <h3>{{ lost_items }}</h3>
+                    <p class="mb-0">Itens Perdidos</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center p-4" style="background: linear-gradient(135deg, #27ae60, #229954); color: white;">
+                    <i class="fas fa-check-circle fa-3x mb-3"></i>
+                    <h3>{{ found_items }}</h3>
+                    <p class="mb-0">Itens Encontrados</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center p-4" style="background: linear-gradient(135deg, #f39c12, #e67e22); color: white;">
+                    <i class="fas fa-handshake fa-3x mb-3"></i>
+                    <h3>{{ matches }}</h3>
+                    <p class="mb-0">Correspondências</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="text-center mb-4">Buscar Itens</h2>
+                <form method="GET" action="{% url 'items_list' %}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" name="search" class="form-control search-box" 
+                                   placeholder="Digite o que você está procurando...">
+                        </div>
+                        <div class="col-md-4">
+                            <select name="category" class="form-control search-box">
+                                <option value="">Todas as categorias</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100" style="border-radius: 25px;">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Items -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Itens Recentes</h2>
+        <div class="row g-4">
+            {% for item in recent_items %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top item-image" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="card-img-top item-image bg-light d-flex align-items-center justify-content-center">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">{{ item.title }}</h5>
+                                <span class="badge status-badge {% if item.status == 'LOST' %}status-lost{% else %}status-found{% endif %}">
+                                    {% if item.status == 'LOST' %}
+                                        <i class="fas fa-exclamation-triangle me-1"></i>Perdido
+                                    {% else %}
+                                        <i class="fas fa-check-circle me-1"></i>Encontrado
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <p class="card-text text-muted">{{ item.description|truncatewords:15 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ item.location_lost_found|truncatewords:3 }}
+                                </small>
+                                <small class="text-muted">{{ item.date_lost_found }}</small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'item_detail' item.pk %}" class="btn btn-primary btn-sm w-100">
+                                <i class="fas fa-eye me-1"></i>Ver Detalhes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center">
+                    <p class="text-muted">Nenhum item cadastrado ainda.</p>
+                    <a href="{% url 'item_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Cadastrar Primeiro Item
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+        
+        {% if recent_items %}
+            <div class="text-center mt-4">
+                <a href="{% url 'items_list' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-list me-2"></i>Ver Todos os Itens
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <h2 class="text-center mb-5">Como Funciona</h2>
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-user-plus fa-4x text-primary"></i>
+                </div>
+                <h4>1. Cadastre-se</h4>
+                <p class="text-muted">Crie sua conta gratuitamente e acesse todas as funcionalidades do sistema.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-plus-circle fa-4x text-primary"></i>
+                </div>
+                <h4>2. Cadastre o Item</h4>
+                <p class="text-muted">Informe se você perdeu ou encontrou um item, com descrição detalhada e foto.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-handshake fa-4x text-primary"></i>
+                </div>
+                <h4>3. Conecte-se</h4>
+                <p class="text-muted">O sistema conecta pessoas que perderam itens com quem os encontrou.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
