@@ -10,11 +10,9 @@ from .models import Item, Category, UserProfile, Match
 from django.contrib.auth.models import User
 
 def home(request):
-    """Página inicial com estatísticas e itens recentes"""
     recent_items = Item.objects.all().order_by('-created_at')[:6]
     categories = Category.objects.all()
-    
-    # Estatísticas
+
     total_items = Item.objects.count()
     lost_items = Item.objects.filter(status='LOST').count()
     found_items = Item.objects.filter(status='FOUND').count()
@@ -31,7 +29,6 @@ def home(request):
     return render(request, 'core/home.html', context)
 
 def register_view(request):
-    """Registro de usuário"""
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
@@ -44,7 +41,6 @@ def register_view(request):
     return render(request, 'registration/register.html', {'form': form})
 
 def login_view(request):
-    """Login de usuário"""
     if request.method == 'POST':
         form = CustomAuthenticationForm(request, data=request.POST)
         if form.is_valid():
@@ -64,14 +60,12 @@ def login_view(request):
     return render(request, 'registration/login.html', {'form': form})
 
 def logout_view(request):
-    """Logout de usuário"""
     logout(request)
     messages.info(request, 'Você foi desconectado com sucesso.')
     return redirect('home')
 
 @login_required
 def profile_view(request):
-    """Visualizar perfil do usuário"""
     try:
         profile = request.user.userprofile
     except UserProfile.DoesNotExist:
@@ -87,7 +81,6 @@ def profile_view(request):
 
 @login_required
 def profile_edit(request):
-    """Editar perfil do usuário"""
     try:
         profile = request.user.userprofile
     except UserProfile.DoesNotExist:
@@ -113,11 +106,9 @@ def profile_edit(request):
     return render(request, 'core/profile_edit.html', context)
 
 def items_list(request):
-    """Lista de itens com filtros"""
     items = Item.objects.all().order_by('-created_at')
     categories = Category.objects.all()
-    
-    # Filtros
+
     status_filter = request.GET.get('status')
     category_filter = request.GET.get('category')
     search_query = request.GET.get('search')
@@ -134,8 +125,7 @@ def items_list(request):
             Q(description__icontains=search_query) |
             Q(location_lost_found__icontains=search_query)
         )
-    
-    # Paginação
+
     paginator = Paginator(items, 12)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -150,10 +140,8 @@ def items_list(request):
     return render(request, 'core/items_list.html', context)
 
 def item_detail(request, pk):
-    """Detalhes do item"""
     item = get_object_or_404(Item, pk=pk)
-    
-    # Sugestões de itens relacionados
+
     related_items = Item.objects.filter(
         category=item.category
     ).exclude(pk=item.pk).exclude(status=item.status)[:4]
@@ -166,7 +154,6 @@ def item_detail(request, pk):
 
 @login_required
 def item_create(request):
-    """Criar novo item"""
     if request.method == 'POST':
         form = ItemForm(request.POST, request.FILES)
         if form.is_valid():
@@ -182,7 +169,6 @@ def item_create(request):
 
 @login_required
 def item_edit(request, pk):
-    """Editar item"""
     item = get_object_or_404(Item, pk=pk, user=request.user)
     
     if request.method == 'POST':
@@ -198,7 +184,6 @@ def item_edit(request, pk):
 
 @login_required
 def item_delete(request, pk):
-    """Excluir item"""
     item = get_object_or_404(Item, pk=pk, user=request.user)
     
     if request.method == 'POST':
@@ -210,12 +195,10 @@ def item_delete(request, pk):
 
 @login_required
 def dashboard(request):
-    """Dashboard do usuário"""
     user_items = Item.objects.filter(user=request.user)
     user_lost_items = user_items.filter(status='LOST')
     user_found_items = user_items.filter(status='FOUND')
-    
-    # Estatísticas do usuário
+
     total_user_items = user_items.count()
     total_lost = user_lost_items.count()
     total_found = user_found_items.count()

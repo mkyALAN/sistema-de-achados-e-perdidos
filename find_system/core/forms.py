@@ -26,7 +26,6 @@ class CustomUserCreationForm(UserCreationForm):
         user.last_name = self.cleaned_data['last_name']
         if commit:
             user.save()
-            # Criar perfil do usuário
             UserProfile.objects.create(
                 user=user,
                 phone=self.cleaned_data.get('phone', '')

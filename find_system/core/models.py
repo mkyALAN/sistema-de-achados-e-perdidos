@@ -65,7 +65,6 @@ class Match(models.Model):
     def __str__(self):
         return f"Match: {self.lost_item.title} <-> {self.found_item.title}"
 
-# Estendendo o modelo User com informações adicionais
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, verbose_name="Usuário")
     phone = models.CharField(max_length=20, blank=True, verbose_name="Telefone")
